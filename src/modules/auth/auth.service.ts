@@ -8,7 +8,7 @@ import { LoginDto } from './dto/login.dto.js';
 export class AuthService {
     constructor(
         private prisma: PrismaService,
-        private jwtService:JwtService
+        private jwtService: JwtService
     ) { }
 
     async login(data: LoginDto) {
@@ -30,7 +30,33 @@ export class AuthService {
         return {
             succes: true,
             message: "You are login",
-            accessToken:this.jwtService.sign(exitStaff,{secret:process.env.JWT_SECRET})
+            role:exitStaff.role,
+            accessToken: this.jwtService.sign(exitStaff, { secret: process.env.JWT_SECRET })
         }
+    }
+
+    async loginCreator(data: LoginDto) {
+        const { phone, password } = data
+
+        let existCreator = await this.prisma.creators.findFirst({
+            where: {
+                phone: phone
+            }
+        })
+
+        if (!existCreator) {
+            throw new NotFoundException("Creator not found with this phone or password")
+        }
+        if (!await argon.verify(existCreator.password, password)) {
+            throw new NotFoundException("Creator not found with this phone or password")
+        }
+
+        return {
+            succes: true,
+            message: "You are login",
+            role:existCreator.role,
+            accessToken: this.jwtService.sign(existCreator, { secret: process.env.JWT_SECRET })
+        }
+
     }
 }

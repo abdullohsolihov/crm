@@ -17,7 +17,11 @@ async function bootstrap() {
     .build()
 
   const documentFactory = () => SwaggerModule.createDocument(app,config)
-  SwaggerModule.setup("swagger",app,documentFactory)
+  SwaggerModule.setup("swagger",app,documentFactory,{
+    swaggerOptions:{
+      persistAuthorization:true
+    }
+  })
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();

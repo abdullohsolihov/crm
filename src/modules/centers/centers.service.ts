@@ -2,13 +2,14 @@ import { ConflictException, ForbiddenException, Injectable, NotFoundException } 
 import { PrismaService } from '../../core/database/prisma.service.js';
 import { CreateCenterDto } from './dto/CenterCreate.dto.js';
 import  argon  from "argon2";
+import { UpdataCenterDto } from './dto/CenterUpdate.dto.js';
 
 @Injectable()
 export class CentersService {
     constructor(private prisma:PrismaService){}
 
     async getAllCenter(){
-        const staff = await this.prisma.centers.findMany({
+        const center = await this.prisma.centers.findMany({
             where:{
                 status:'active',
             },
@@ -16,22 +17,21 @@ export class CentersService {
                 id:'asc',
             },
             select:{
+                id:true,
                 name:true,
-                phone:true,
                 status:true,
                 created_at:true,
-                update_at:true,
             }
         });
 
         return{
             message:'All Centers',
-            data:staff,
+            data:center,
         };
     }
 
         async getAllDeleteCenter(){
-        const staff = await this.prisma.centers.findMany({
+        const center = await this.prisma.centers.findMany({
             where:{
                 status:'inactive'
             },
@@ -42,37 +42,48 @@ export class CentersService {
 
         return{
             message:'All inactive Centers',
-            data:staff,
+            data:center,
         };
     }
 
     async createCenter(data: CreateCenterDto){
-        const existsCenter = await this.prisma.centers.findUnique({
-            where:{
-                phone:data.phone,
-            },
-            select:{
-                id:true
-            },
-        });
-
-        if(existsCenter){
-            throw new ConflictException('Bu telefon raqami allaqachon mavjud!')
-        }
-
-        const hashPass = await argon.hash(data.password);
-
         
         const center = await this.prisma.centers.create({
             data:{
                 ...data,
-                password:hashPass,
             }
         })
 
         return {
             succes:true,
             message:"Center created!",
+            data:center
+        }
+    }
+
+    async updateCenter(id:number, data:UpdataCenterDto){
+        const existCenter = await this.prisma.centers.findUnique({
+            where:{
+                id:id,
+                status:"active"
+            }
+        })
+
+        if(!existCenter){
+            throw new NotFoundException("Center not found!")
+        }
+
+        const centerupdate = await this.prisma.centers.update({
+            where:{
+                id:id
+            },
+            data:data
+        })
+
+        return {
+            succes:true,
+            message:"Center update!",
+            new_date:centerupdate
         }
     }
 
@@ -101,7 +112,8 @@ export class CentersService {
         })
 
         return{
-            message:'Staff faoliyati to`xtatildi!',
+            message:'Center faoliyati to`xtatildi!',
+            data:deletedCenter
         };
     }
 }

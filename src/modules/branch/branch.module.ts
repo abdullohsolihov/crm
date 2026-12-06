@@ -1,4 +1,9 @@
 import { Module } from '@nestjs/common';
+import { BranchController } from './branch.controller.js';
+import { BranchService } from './branch.service.js';
 
-@Module({})
+@Module({
+  controllers: [BranchController],
+  providers: [BranchService]
+})
 export class BranchModule {}

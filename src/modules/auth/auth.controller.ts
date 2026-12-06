@@ -10,4 +10,9 @@ export class AuthController {
     async login(@Body() data: LoginDto){
         return this.authService.login(data)
     }
+
+    @Post("login/creator")
+    async loginCreator(@Body() data : LoginDto){
+        return this.authService.loginCreator(data)
+    }
 }
