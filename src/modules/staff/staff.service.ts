@@ -55,7 +55,7 @@ export class StaffService {
         }
     }
 
-    async createStaff(data: CreateStaffDto, user: { branch_id: number, center_id: number }) {
+    async createStaff(data: CreateStaffDto,user: { branch_id: number, center_id: number }, fileName?:string, ) {
 
         await this.checkBranch(user,data.branch_id)
 
@@ -77,6 +77,7 @@ export class StaffService {
                 fullname: data.fullname,
                 phone: data.phone,
                 email: data.email,
+                photo:fileName,
                 birthday: new Date(data.birthday),
                 password: hashPass,
             }

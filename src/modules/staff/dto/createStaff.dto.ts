@@ -1,6 +1,7 @@
-import { IsDateString, IsEmail, IsEnum, IsNotEmpty, IsNumber, IsString, IsStrongPassword, Matches, MinLength } from "class-validator"
+import { IsDateString, IsEmail, IsEnum, IsInt, IsNotEmpty, IsNumber, IsString, IsStrongPassword, Matches, MinLength } from "class-validator"
 import { Roles } from "../../../../generated/prisma/enums.js"
 import { ApiProperty } from "@nestjs/swagger"
+import { Type } from "class-transformer"
 
 export class CreateStaffDto {
 
@@ -29,6 +30,7 @@ export class CreateStaffDto {
     password!: string
 
     @ApiProperty()
-    @IsNumber()
+    @Type(() => Number)
+    @IsInt()
     branch_id!: number
 }

@@ -17,6 +17,6 @@ export class CreateCourseDto {
     @ApiProperty() @IsString()
     description!: string
 
-    @ApiProperty() @IsArray()
+    @ApiProperty({example:[1,2],type:"number"}) @IsArray()
     branchIds: number[]
 }
